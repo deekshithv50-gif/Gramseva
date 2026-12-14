@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  Header,
-} from './components/Header';
+import { Header } from './components/Header';
+import { DashboardSidebar, DashboardPosition } from './components/DashboardSidebar';
 import { ComplaintForm } from './components/ComplaintForm';
 import { ComplaintTracker } from './components/ComplaintTracker';
 import { ElectionCouncilView } from './components/ElectionCouncilView';
@@ -111,6 +110,22 @@ export default function App() {
   const [latestAlert, setLatestAlert] = useState<Complaint | null>(null);
   const [unreadAlertsCount, setUnreadAlertsCount] = useState(1);
   const [natureOverlayOpacity, setNatureOverlayOpacity] = useState<'normal' | 'light' | 'subtle'>('normal');
+  const [dashboardPosition, setDashboardPosition] = useState<DashboardPosition>(() => {
+    try {
+      const saved = localStorage.getItem('gp_dashboard_position');
+      if (saved === 'left' || saved === 'top' || saved === 'right') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'left';
+  });
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('gp_dashboard_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   // Screen Reader live announcement text
   const [srAnnouncement, setSrAnnouncement] = useState('');
@@ -163,6 +178,15 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('gp_accessibility_settings', JSON.stringify(accessibility));
   }, [accessibility]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('gp_dashboard_position', dashboardPosition);
+      localStorage.setItem('gp_dashboard_collapsed', String(isSidebarCollapsed));
+    } catch {
+      // ignore storage errors
+    }
+  }, [dashboardPosition, isSidebarCollapsed]);
 
   const handleUpdateAccessibility = (newSettings: Partial<AccessibilitySettings>) => {
     setAccessibility((prev) => ({ ...prev, ...newSettings }));
@@ -361,7 +385,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen relative font-sans flex flex-col ${theme.bgClass} ${isDark ? 'text-slate-100' : 'text-slate-900'} selection:bg-emerald-200 transition-colors duration-300 ${fontScaleClass} ${highContrastClass} ${dyslexicClass} ${reducedMotionClass}`}
+      className={`min-h-screen overflow-x-hidden relative font-sans flex flex-col ${theme.bgClass} ${isDark ? 'text-slate-100' : 'text-slate-900'} selection:bg-emerald-200 transition-colors duration-300 ${fontScaleClass} ${highContrastClass} ${dyslexicClass} ${reducedMotionClass}`}
     >
       {/* Screen Reader Live Announcement Region */}
       <div
@@ -390,33 +414,33 @@ export default function App() {
         </a>
       </div>
 
-      {/* Village Nature & Trees Background Atmosphere as requested */}
+      {/* Lightweight Zero-Network Village Meadow Atmosphere */}
       <div
-        className="fixed inset-0 pointer-events-none z-0 bg-cover bg-center bg-fixed transition-opacity duration-500"
+        className="fixed inset-0 pointer-events-none z-0 transition-opacity duration-500"
         style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2400&q=80')`,
-          filter: 'brightness(0.92) contrast(1.05)',
+          backgroundImage: isDark
+            ? 'radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14), transparent 45%), radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.08), transparent 45%)'
+            : 'radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.16), transparent 45%), radial-gradient(circle at 88% 22%, rgba(245, 158, 11, 0.12), transparent 40%), radial-gradient(circle at 50% 90%, rgba(20, 184, 166, 0.1), transparent 50%)',
         }}
       />
 
-      {/* Atmospheric Nature Overlay Mask ensuring WCAG AA contrast for text */}
+      {/* Atmospheric Overlay Mask */}
       <div
         className={`fixed inset-0 pointer-events-none z-0 transition-opacity duration-300 ${
-          natureOverlayOpacity === 'normal'
-            ? 'bg-gradient-to-b from-slate-50/95 via-emerald-50/90 to-slate-100/95'
+          isDark
+            ? 'bg-slate-950/60'
+            : natureOverlayOpacity === 'normal'
+            ? 'bg-slate-50/45'
             : natureOverlayOpacity === 'light'
-            ? 'bg-gradient-to-b from-slate-50/85 via-emerald-50/75 to-slate-100/85'
-            : 'bg-white/97'
+            ? 'bg-slate-50/20'
+            : 'bg-white/85'
         }`}
       />
 
-      {/* Header with Karnataka Emblem, 0000111101 Helpline, and Navigation */}
+      {/* Streamlined Header with Karnataka Emblem, 0000111101 Helpline, Theme, Language & User ID */}
       <Header
         panchayat={panchayat}
         user={user}
-        unreadAlertsCount={unreadAlertsCount}
-        activeTab={activeTab}
-        setActiveTab={handleTabChange}
         onOpenAuth={() => {
           setAuthMode('citizen');
           setIsAuthOpen(true);
@@ -430,33 +454,68 @@ export default function App() {
         }}
       />
 
-      {/* Moving Tasks Live Ticker (Animates tasks from bottom to top with instant jump & Move to Top button) */}
+      {/* Moving Tasks Live Ticker */}
       <MovingTaskTicker
-        onSelectTask={(taskId) => {
+        onSelectTask={() => {
           handleTabChange('track');
         }}
       />
 
-      {/* Main Content Area */}
-      <main id="main-content" className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {/* Comprehensive Accessibility Toolbar for Everyone */}
-        <div id="accessibility-controls">
-          <AccessibilityToolbar
-            settings={accessibility}
-            onUpdateSettings={handleUpdateAccessibility}
-            onResetSettings={handleResetAccessibility}
-            panchayat={panchayat}
-            activeTabName={
-              activeTab === 'lodge'
-                ? t('ದೂರು ದಾಖಲಿಸಿ', 'Lodge Grievance')
-                : activeTab === 'track'
-                ? t('ದೂರುಗಳ ಸ್ಥಿತಿ ಪರಿಶೀಲನೆ (ಸಾರ್ವಜನಿಕ)', 'Track Grievance (Public)')
-                : activeTab === 'council'
-                ? t('ಗ್ರಾಮ ಪಂಚಾಯತ್ ಚುನಾಯಿತ ಮಂಡಳಿ (ಸಾರ್ವಜನಿಕ)', 'Council Members (Public)')
-                : t('ಪಿ.ಡಿ.ಒ ಕಚೇರಿ (ಸುರಕ್ಷಿತ ಡೆಸ್ಕ್)', 'Officer Console (Secured Desk)')
-            }
-          />
-        </div>
+      {/* Workspace Container: Supports Movable Dashboard (Left Sidebar, Top Bar, or Right Sidebar) */}
+      <div
+        className={`relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex flex-col gap-5 ${
+          dashboardPosition === 'left'
+            ? 'lg:flex-row lg:items-start'
+            : dashboardPosition === 'right'
+            ? 'lg:flex-row-reverse lg:items-start'
+            : ''
+        }`}
+      >
+        <DashboardSidebar
+          position={dashboardPosition}
+          onChangePosition={(pos) => {
+            setDashboardPosition(pos);
+            setSrAnnouncement(
+              t(`ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಅನ್ನು ${pos} ಗೆ ಸರಿಸಲಾಗಿದೆ.`, `Dashboard moved to ${pos}.`)
+            );
+          }}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={() => setIsSidebarCollapsed((c) => !c)}
+          activeTab={activeTab}
+          onSelectTab={handleTabChange}
+          complaints={complaints}
+          unreadAlertsCount={unreadAlertsCount}
+          panchayat={panchayat}
+          user={user}
+          onOpenLocation={() => setIsLocationOpen(true)}
+          onOpenAuth={() => {
+            setAuthMode('citizen');
+            setIsAuthOpen(true);
+          }}
+        />
+
+        {/* Main Content Area */}
+        <main id="main-content" className="flex-1 min-w-0 w-full space-y-5">
+          {/* Comprehensive Accessibility Toolbar for Everyone */}
+          <div id="accessibility-controls">
+            <AccessibilityToolbar
+              settings={accessibility}
+              onUpdateSettings={handleUpdateAccessibility}
+              onResetSettings={handleResetAccessibility}
+              panchayat={panchayat}
+              activeTabName={
+                activeTab === 'lodge'
+                  ? t('ದೂರು ದಾಖಲಿಸಿ', 'Lodge Grievance')
+                  : activeTab === 'track'
+                  ? t('ದೂರುಗಳ ಸ್ಥಿತಿ ಪರಿಶೀಲನೆ (ಸಾರ್ವಜನಿಕ)', 'Track Grievance (Public)')
+                  : activeTab === 'council'
+                  ? t('ಗ್ರಾಮ ಪಂಚಾಯತ್ ಚುನಾಯಿತ ಮಂಡಳಿ (ಸಾರ್ವಜನಿಕ)', 'Council Members (Public)')
+                  : activeTab === 'reports'
+                  ? t('ವರದಿಗಳು & ವಿಶ್ಲೇಷಣೆ', 'Reports & Analytics')
+                  : t('ಪಿ.ಡಿ.ಒ ಕಚೇರಿ (ಸುರಕ್ಷಿತ ಡೆಸ್ಕ್)', 'Officer Console (Secured Desk)')
+              }
+            />
+          </div>
 
         {/* Public Access Status & Village Atmosphere Ribbon */}
         <div className="bg-white/90 backdrop-blur border border-emerald-800/20 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
@@ -644,22 +703,23 @@ export default function App() {
           />
         )}
 
-        {/* Tab 5: Authorized Officer / PDO Redressal Console (Strictly Secured Access Gate) */}
-        {activeTab === 'admin' && (
-          <AdminPortal
-            complaints={complaints}
-            panchayat={panchayat}
-            user={user}
-            onUpdateComplaintStatus={handleUpdateStatus}
-            onRequirePdoLogin={() => {
-              setAuthMode('official_pdo');
-              setIsAuthOpen(true);
-            }}
-            onSwitchToPublicTrack={() => handleTabChange('track')}
-            onOpenReports={() => handleTabChange('reports')}
-          />
-        )}
-      </main>
+          {/* Tab 5: Authorized Officer / PDO Redressal Console (Strictly Secured Access Gate) */}
+          {activeTab === 'admin' && (
+            <AdminPortal
+              complaints={complaints}
+              panchayat={panchayat}
+              user={user}
+              onUpdateComplaintStatus={handleUpdateStatus}
+              onRequirePdoLogin={() => {
+                setAuthMode('official_pdo');
+                setIsAuthOpen(true);
+              }}
+              onSwitchToPublicTrack={() => handleTabChange('track')}
+              onOpenReports={() => handleTabChange('reports')}
+            />
+          )}
+        </main>
+      </div>
 
       {/* Official Government Footer */}
       <footer className="relative z-10 bg-slate-900 text-slate-400 text-xs mt-12 border-t border-slate-800">

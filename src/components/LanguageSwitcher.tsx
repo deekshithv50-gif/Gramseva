@@ -56,11 +56,14 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
 
   // Header / Pill variant
   return (
-    <div className={`inline-flex items-center gap-1.5 ${className}`} title="Translate: Strictly English and Kannada / ಕೇವಲ ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಕನ್ನಡ">
-      <div className="flex items-center bg-slate-100 hover:bg-slate-200/80 border border-slate-300/80 rounded-xl p-0.5 shadow-2xs transition">
-        <div className="px-1.5 py-1 text-slate-500 flex items-center gap-1">
-          <Languages className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 hidden md:inline">
+    <div
+      className={`inline-flex items-center shrink-0 ${className}`}
+      title="Translate: Strictly English and Kannada / ಕೇವಲ ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಕನ್ನಡ"
+    >
+      <div className="flex items-center bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-300/80 dark:border-slate-700 rounded-xl p-0.5 shadow-2xs transition">
+        <div className="px-1.5 py-1 text-slate-500 dark:text-slate-300 flex items-center gap-1">
+          <Languages className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 hidden 2xl:inline whitespace-nowrap">
             Translate:
           </span>
         </div>
@@ -70,16 +73,17 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
           return (
             <button
               key={opt.id}
+              type="button"
               onClick={() => setLanguage(opt.id)}
               aria-pressed={active}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center gap-1 ${
+              className={`px-2 py-1 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                 active
                   ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
+                  : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60'
               }`}
               title={`Switch to ${opt.labelEn} / ${opt.labelKn} (Only English & Kannada)`}
             >
-              {active && <Check className="w-3 h-3 text-amber-300" />}
+              {active && <Check className="w-3 h-3 text-amber-300 shrink-0" />}
               <span>{opt.short}</span>
             </button>
           );

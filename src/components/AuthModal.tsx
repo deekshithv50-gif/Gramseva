@@ -792,6 +792,79 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </button>
                 </div>
               )}
+
+              {/* Quick Login ID & Demo Credentials Reference Card */}
+              <div className="mt-3 pt-3 border-t border-slate-200">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider font-kannada flex items-center gap-1">
+                    <KeyRound className="w-3.5 h-3.5 text-slate-500" />
+                    <span>{t('ಅಧಿಕೃತ ಲಾಗಿನ್ ಐಡಿ ವಿವರಗಳು', 'Available Login IDs & Demo Details')}</span>
+                  </span>
+                  <span className="text-[10px] text-emerald-800 font-bold bg-emerald-100 px-1.5 py-0.2 rounded border border-emerald-300">
+                    {t('೧-ಕ್ಲಿಕ್ ಸ್ವಯಂ ಭರ್ತಿ', '1-Click Auto-Fill')}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                  {/* Citizen Login Demo Card */}
+                  <div className="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 transition">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-bold text-emerald-950 text-xs">
+                        {t('ನಾಗರಿಕ ಖಾತೆ (Citizen)', 'Citizen Account')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsPdoMode(false);
+                          setPhoneNumber('9845012345');
+                          setUserId('citizen_nandi_01');
+                          setPassword('cit@123');
+                          setUserCaptchaInput(captchaCode);
+                          setSuccessNotice(t('ನಾಗರಿಕ ಲಾಗಿನ್ ಐಡಿ ಭರ್ತಿ ಮಾಡಲಾಗಿದೆ', 'Citizen Login ID auto-filled!'));
+                          setTimeout(() => setSuccessNotice(''), 3000);
+                        }}
+                        className="text-[10px] font-bold text-emerald-800 bg-white border border-emerald-300 hover:bg-emerald-100 px-2 py-0.5 rounded cursor-pointer transition shadow-2xs"
+                      >
+                        {t('ಆಯ್ಕೆಮಾಡಿ', 'Fill')}
+                      </button>
+                    </div>
+                    <div className="font-mono text-[10px] text-slate-600 space-y-0.5">
+                      <div><strong className="text-slate-800">Login ID:</strong> citizen_nandi_01</div>
+                      <div><strong className="text-slate-800">Mobile:</strong> 9845012345</div>
+                      <div><strong className="text-slate-800">Password:</strong> cit@123</div>
+                    </div>
+                  </div>
+
+                  {/* PDO Officer Desk Demo Card */}
+                  <div className="p-2.5 rounded-xl border border-amber-300 bg-amber-50/70 hover:bg-amber-100/70 transition">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-bold text-amber-950 text-xs">
+                        {t('ಪಿ.ಡಿ.ಒ ಕಚೇರಿ (Officer)', 'PDO Officer Desk')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsPdoMode(true);
+                          setPhoneNumber('9448123450');
+                          setUserId('pdo_nandi_officer');
+                          setPassword('admin123');
+                          setUserCaptchaInput(captchaCode);
+                          setSuccessNotice(t('ಪಿ.ಡಿ.ಒ ಲಾಗಿನ್ ಐಡಿ ಭರ್ತಿ ಮಾಡಲಾಗಿದೆ', 'PDO Officer Login ID auto-filled!'));
+                          setTimeout(() => setSuccessNotice(''), 3000);
+                        }}
+                        className="text-[10px] font-bold text-amber-900 bg-white border border-amber-300 hover:bg-amber-100 px-2 py-0.5 rounded cursor-pointer transition shadow-2xs"
+                      >
+                        {t('ಆಯ್ಕೆಮಾಡಿ', 'Fill')}
+                      </button>
+                    </div>
+                    <div className="font-mono text-[10px] text-slate-600 space-y-0.5">
+                      <div><strong className="text-slate-800">Login ID:</strong> pdo_nandi_officer</div>
+                      <div><strong className="text-slate-800">Mobile:</strong> 9448123450</div>
+                      <div><strong className="text-slate-800">Password:</strong> admin123</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </form>
           </div>
         )}
@@ -801,15 +874,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* ========================================================================= */}
           {step === 'otp' && (
             <form onSubmit={handleVerifyAndCompleteLogin} className="space-y-4">
-              {/* Target Phone Summary & Edit Option */}
+              {/* Target Phone & Login ID Summary */}
               <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="p-1.5 bg-emerald-600 text-white rounded-lg">
                     <Phone className="w-3.5 h-3.5" />
                   </div>
                   <div>
-                    <div className="text-[10px] text-emerald-800 uppercase font-bold tracking-wider">
-                      {t('ಒಟಿಪಿ ಕಳುಹಿಸಲಾದ ಸಂಖ್ಯೆ', 'OTP Sent To')}
+                    <div className="text-[10px] text-emerald-800 uppercase font-bold tracking-wider flex items-center gap-2">
+                      <span>{t('ದೃಢೀಕರಣ ವಿವರಗಳು', 'Target Identity')}</span>
+                      <span className="font-mono bg-emerald-200/90 text-emerald-950 px-1.5 py-0.2 rounded text-[10px] font-black">
+                        ID: {userId}
+                      </span>
                     </div>
                     <div className="font-mono font-bold text-slate-900 text-xs">
                       +91 {phoneNumber}

@@ -27,6 +27,9 @@ import {
   Image as ImageIcon,
   FileCheck2,
   Info,
+  Copy,
+  Check,
+  User,
 } from 'lucide-react';
 import {
   ComplaintCategory,
@@ -85,6 +88,7 @@ export const ComplaintForm: React.FC<ComplaintFormProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState<Complaint | null>(null);
   const [formError, setFormError] = useState('');
+  const [copiedLoginId, setCopiedLoginId] = useState(false);
 
   // Keep selected village in sync when Gram Panchayat changes
   useEffect(() => {
@@ -403,8 +407,97 @@ ${currentDesc}
             </div>
           )}
 
-          {/* User Sign In Alert if not logged in */}
-          {!user && (
+          {/* Active Logged-in User ID & Identity Details Card */}
+          {user ? (
+            <div className="p-4 bg-gradient-to-r from-emerald-50 via-teal-50/60 to-emerald-50/40 border border-emerald-300 rounded-2xl shadow-xs space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold shadow-xs shrink-0">
+                    {user.authProvider === 'google' ? (
+                      <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center">
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24">
+                          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                        </svg>
+                      </span>
+                    ) : user.role === 'official_pdo' ? (
+                      <ShieldCheck className="w-5 h-5 text-amber-300" />
+                    ) : (
+                      <User className="w-5 h-5 text-emerald-100" />
+                    )}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-800">
+                        {user.displayName || user.userId}
+                      </span>
+                      <span className="text-[10px] bg-emerald-600 text-white font-bold px-2 py-0.2 rounded-full">
+                        {user.authProvider === 'google'
+                          ? 'Google Verified'
+                          : user.role === 'official_pdo'
+                          ? 'PDO Civil Desk'
+                          : 'Mobile Verified'}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-600 font-medium">
+                      {user.email ? user.email : `+91 ${user.phoneNumber}`}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Login ID Badge with Copy */}
+                <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-emerald-300 shadow-2xs self-start sm:self-center">
+                  <div className="text-left">
+                    <span className="text-[9px] font-bold text-emerald-800 uppercase tracking-wider block">
+                      {t('ಲಾಗಿನ್ ಐಡಿ', 'Login ID')}
+                    </span>
+                    <span className="font-mono text-xs font-black text-emerald-950 select-all">
+                      {user.userId}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(user.userId);
+                      setCopiedLoginId(true);
+                      setTimeout(() => setCopiedLoginId(false), 2000);
+                    }}
+                    className="p-1 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50 rounded transition cursor-pointer"
+                    title={t('ಐಡಿ ನಕಲಿಸಿ', 'Copy ID')}
+                  >
+                    {copiedLoginId ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Whistleblower Protection Assurance */}
+              <div className="pt-2 border-t border-emerald-200/80 flex items-center justify-between text-[11px]">
+                <div className="flex items-center gap-1.5 text-emerald-900 font-medium">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                  <span>
+                    {t(
+                      'ದೂರು ದಾಖಲಿಸುವಾಗ ನಿಮ್ಮ ಹೆಸರು ಗೌಪ್ಯವಾಗಿರಲಿದೆ. ಸಾರ್ವಜನಿಕರಿಗೆ "CIT-KA-***" ಐಡಿ ಮಾತ್ರ ಗೋಚರಿಸುತ್ತದೆ.',
+                      'Whistleblower Protection active: Public will only see anonymous CIT-KA-*** mask.'
+                    )}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onRequireAuth}
+                  className="text-emerald-800 hover:text-emerald-950 font-bold underline cursor-pointer shrink-0 ml-2 text-[10px]"
+                >
+                  {t('ಖಾತೆ ಬದಲಿಸಿ / Switch', 'Switch Account')}
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* User Sign In Alert if not logged in */
             <div className="p-4 bg-amber-50 border border-amber-300 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
                 <Lock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
